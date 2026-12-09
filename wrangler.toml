@@ -1,0 +1,31 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "camp-obh"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Static app shell. The Worker runs first so /api/* and /img/* are handled
+# in code; everything else falls through to the files in ./public.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/img/*"]
+# Deep links such as /schedule must serve the app shell, not a 404.
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "camp-obh"
+database_id = "414c7cf0-5b9b-4156-8b6d-313e6b5944d4"
+
+# Photo storage for member profile photos and, later, the Yearbook.
+# LIVE as of 8 December 2026. The app still checks for the binding at runtime,
+# so if this is ever commented out again the upload control hides itself and
+# members fall back to monogram avatars rather than getting a button that
+# fails. Photos are served from /img/, which is behind the session check in
+# src/index.js: they are crew data and are gated like crew data.
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "camp-obh-photos"
+
+[vars]
+APP_NAME = "CAMP OBH"
