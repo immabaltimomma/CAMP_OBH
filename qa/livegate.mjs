@@ -1,0 +1,20 @@
+import { chromium } from 'playwright';
+const B = 'https://camp-obh.candace-n-doane.workers.dev';
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const page = await ctx.newPage();
+const errs = [];
+page.on('pageerror', e => errs.push('pageerror: ' + e.message));
+page.on('response', r => { if (r.status() >= 400) errs.push(`${r.status()} ${new URL(r.url()).pathname}`); });
+await page.goto(B, { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(4000);
+await page.screenshot({ path: '/home/claude/qa/LIVE-gate.png' });
+const img = await page.evaluate(() => {
+  const i = document.querySelector('#main img');
+  return i ? { src: new URL(i.src).pathname, alt: i.alt, w: i.naturalWidth, h: i.naturalHeight, loaded: i.complete && i.naturalWidth > 0 } : null;
+});
+console.log('hero image:', JSON.stringify(img));
+const icons = await page.evaluate(() => [...document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')].map(l => l.getAttribute('href')));
+console.log('favicon links:', icons.join(', '));
+console.log(errs.length ? 'problems: ' + [...new Set(errs)].join(' | ') : 'no errors');
+await browser.close();

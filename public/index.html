@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CAMP OBH</title>
+<meta name="description" content="CAMP OBH, a private companion app for our One Big Holiday crew.">
+<meta name="theme-color" content="#244C3B">
+<!-- Safari ignores the manifest's display mode on older iOS, so these are what
+     actually make it open full screen from the home screen. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CAMP OBH">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="preload" href="/icons/badge.webp" as="image" type="image/webp">
+<link rel="preload" href="/fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div id="grain"></div>
+<div id="offline" hidden></div>
+<div class="app">
+  <header id="topbar"></header>
+  <div id="now-strip" hidden></div>
+  <main id="main" tabindex="-1">
+    <div class="spinner" role="status" aria-label="Loading"></div>
+  </main>
+  <footer class="footer">
+    <p id="disclaimer">CAMP OBH is an unofficial, fan-made app. No affiliation with My Morning Jacket,
+      the organizers of One Big Holiday, or Hard Rock Hotels.</p>
+  </footer>
+</div>
+<nav id="nav" class="nav" aria-label="Main" hidden></nav>
+<div id="live" class="visually-hidden" role="status" aria-live="polite"></div>
+<script type="module" src="/js/app.js"></script>
+<script>
+/* If a script does not arrive, which happens on a half-dead wifi or if someone
+   loads the page mid-deploy, the app would otherwise sit on its spinner
+   forever. Say so plainly and offer the one thing that fixes it. */
+(function () {
+  var done = false;
+  window.addEventListener('camp:booted', function () { done = true; });
+  window.addEventListener('error', function (e) {
+    if (e && e.target && e.target.tagName === 'SCRIPT') stall();
+  }, true);
+  setTimeout(function () { if (!done) stall(); }, 12000);
+  function stall() {
+    if (done) return;
+    done = true;
+    var main = document.getElementById('main');
+    if (!main || main.dataset.stalled) return;
+    main.dataset.stalled = '1';
+    main.innerHTML = '<div class="card"><h1>That did not finish loading</h1>'
+      + '<p>Usually a patchy connection. Tap below to try again.</p>'
+      + '<button class="btn btn--block" id="camp-reload">Reload</button></div>';
+    document.getElementById('camp-reload').addEventListener('click', function () {
+      location.reload();
+    });
+  }
+})();
+</script>
+<noscript>
+  <p style="padding:16px">CAMP OBH needs JavaScript to run. Please enable it and reload.</p>
+</noscript>
+</body>
+</html>

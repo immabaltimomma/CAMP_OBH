@@ -1,0 +1,1903 @@
+/* ---------------------------------------------------------------- the type
+   These @font-face rules are what actually load the files. Until now the app
+   shipped six woff2 files, preloaded them, and cached them in the service
+   worker, but never declared a single face, so every phone fell through to
+   Georgia and system-ui and none of those bytes were ever used.
+
+   font-display: swap keeps text readable while a face is still arriving,
+   which matters on resort wifi. The files are self-hosted, so nothing is
+   requested from a third party and the whole set works offline. */
+
+@font-face{font-family:'Shrikhand';src:url('/fonts/shrikhand-latin-400-normal.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('/fonts/barlow-condensed-latin-500-normal.woff2') format('woff2');
+  font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('/fonts/barlow-condensed-latin-600-normal.woff2') format('woff2');
+  font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('/fonts/barlow-condensed-latin-700-normal.woff2') format('woff2');
+  font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Figtree';src:url('/fonts/figtree-latin-400-normal.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Figtree';src:url('/fonts/figtree-latin-500-normal.woff2') format('woff2');
+  font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Figtree';src:url('/fonts/figtree-latin-700-normal.woff2') format('woff2');
+  font-weight:700;font-style:normal;font-display:swap}
+
+/* ===========================================================================
+   CAMP OBH
+   A 1970s Mexican Riviera summer camp for music lovers.
+
+   COLOUR CONTRACT. Five brand colours, none of which can carry a sentence:
+   every one of them lands between 3.2 and 4.0 against a light background,
+   short of the 4.5 that body text needs, and none is dark enough to take
+   light text either. So they do the shouting and two derived darks plus a
+   near-black do the talking.
+
+   Measured against Canvas #F2E8D3, every figure checked rather than carried
+   over from the brief:
+
+     Charcoal   #282D28   11.53:1  body text
+     Camp Green #244C3B    7.95:1  body text, headings
+     Burgundy   #763D49    6.81:1  body text, secondary headings
+     Terracotta #C85B40    3.43:1  DISPLAY ONLY, 24px bold and up, or non-text
+     Lagoon     #388E8A    3.19:1  DISPLAY ONLY, 24px bold and up, or non-text
+     Marigold   #D68B32    2.27:1  NEVER text on Canvas. Fills and borders only.
+     Mustard    #E5C45E    1.39:1  NEVER text on Canvas. Fills and borders only.
+
+   Two rules the brief does not state, both found by measuring:
+
+   1. Lagoon is 2.94:1 on Surface Sunk, which fails even the 3.0 large-text
+      bar. So --ink-display-2 is safe on Canvas and must never appear on a
+      sunk surface, which is what cards and inputs use.
+
+   2. As fills, Lagoon and Terracotta carry no text in either ink. Lagoon
+      gives 3.61 with Charcoal and 3.19 with Canvas; Terracotta gives 3.36
+      and 3.43. Both fall short, so badge and button fills are limited to
+      Marigold, Mustard, Burgundy, and Camp Green, and those two are rings,
+      rules, and borders only.
+
+   =========================================================================== */
+
+:root {
+  /* camp palette ------------------------------------------------------ */
+  --camp-green: #244C3B;
+  --charcoal:   #282D28;
+  --burgundy:   #763D49;
+  --canvas:     #F2E8D3;
+  --canvas-sunk:#EADFC6;
+  --terracotta: #C85B40;
+  --lagoon:     #388E8A;
+  --marigold:   #D68B32;
+  --mustard:    #E5C45E;
+
+  /* Compatibility aliases. The previous palette's raw names are kept and
+     repointed rather than deleted, so any rule still reaching for one
+     resolves to its camp equivalent instead of breaking. */
+  --blue:       var(--lagoon);
+  --teal:       var(--camp-green);
+  --yellow:     var(--mustard);
+  --orange:     var(--marigold);
+  --pink:       var(--terracotta);
+  --teal-deep:  var(--camp-green);
+  --pink-deep:  var(--burgundy);
+  --ink-base:   var(--charcoal);
+  --paper:      var(--canvas);
+  --paper-sunk: var(--canvas-sunk);
+
+  /* text roles. Only these may be used for type. ---------------------- */
+  --ink:            var(--charcoal);     /* body on Canvas and on warm fills */
+  --ink-strong:     var(--camp-green);   /* headings on Canvas */
+  --ink-alt:        var(--burgundy);     /* secondary headings on Canvas */
+  --ink-reverse:    var(--canvas);       /* on Camp Green or Burgundy */
+  --ink-on-warm:    var(--charcoal);     /* on Marigold or Mustard */
+  --ink-display:    var(--terracotta);   /* >=24px bold, Canvas only */
+  --ink-display-2:  var(--lagoon);       /* >=24px bold, Canvas only, never Sunk */
+
+  /* surfaces ---------------------------------------------------------- */
+  --surface:        var(--canvas);
+  --surface-sunk:   var(--canvas-sunk);
+  --surface-deep:   var(--camp-green);
+  --surface-accent: var(--burgundy);
+
+  /* decoration only. Never type. -------------------------------------- */
+  --deco-warm:   var(--marigold);
+  --deco-hot:    var(--terracotta);
+  --deco-light:  var(--mustard);
+  --deco-cool:   var(--lagoon);
+  --deco-blue:   var(--lagoon);   /* retained unused; was the old brand blue */
+
+  --rule:        var(--camp-green);
+  --rule-soft:   rgba(36, 76, 59, 0.28);
+
+  /* focus ring. Surfaces override --focus so it stays visible on dark. */
+  --focus: var(--burgundy);
+
+  /* type ramp --------------------------------------------------------- */
+  --font-display: 'Shrikhand', Georgia, 'Bookman Old Style', serif;
+  --font-label:   'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-body:    'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --step-0: 1.0625rem;   /* 17px body, sized to read in sunlight */
+  --step-1: 1.1875rem;
+  --step-2: 1.375rem;
+  --step-3: 1.625rem;
+  --step-4: 2rem;
+  --step-5: 2.5rem;
+
+  --radius:    10px;
+  --radius-lg: 18px;
+  --gap:       14px;
+  --tap:       44px;             /* minimum touch target */
+  --nav-h:     66px;
+  --shell:     560px;
+}
+
+/* ------------------------------------------------------------------ reset */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.5;
+  color: var(--ink);
+  background-color: var(--paper);
+  /* Screen-print texture: generated, not an image overlay, so it costs
+     nothing to download and scales to any screen. */
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(214, 139, 50, 0.07) 0 38%, transparent 38%),
+    radial-gradient(circle at 86% 78%, rgba(56, 142, 138, 0.06) 0 32%, transparent 32%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.05'/%3E%3C/svg%3E");
+  background-attachment: fixed, fixed, fixed;
+  min-height: 100vh;
+  overflow-wrap: break-word;
+}
+img, svg { max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* The hidden attribute must beat any display rule below, or an element the
+   app has hidden still paints: an empty error bar, the nav before sign-in. */
+[hidden] { display: none !important; }
+
+/* ------------------------------------------------------- shared behaviour */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.skip-link {
+  position: absolute; left: 50%; transform: translateX(-50%) translateY(-140%);
+  z-index: 60; background: var(--teal-deep); color: var(--ink-reverse);
+  padding: 10px 18px; border-radius: 0 0 var(--radius) var(--radius);
+  font-family: var(--font-label); text-transform: uppercase; letter-spacing: 0.06em;
+  text-decoration: none; transition: transform 0.15s ease;
+}
+.skip-link:focus { transform: translateX(-50%) translateY(0); --focus: var(--deco-light); }
+
+/* ------------------------------------------------------------- typography */
+h1, h2, h3, h4 { margin: 0 0 0.4em; line-height: 1.15; }
+h1 {
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  color: var(--ink-strong);
+  letter-spacing: 0.01em;
+}
+/* h2 is the section head, h3 the sub-head, h4 the item title. Levels run in
+   order on every screen so a screen reader's heading list is navigable. */
+h2 {
+  font-family: var(--font-label);
+  font-size: var(--step-2);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-strong);
+}
+h3 {
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+h4 {
+  font-family: var(--font-body);
+  font-size: var(--step-1);
+  font-weight: 700;
+  color: var(--ink-strong);
+}
+/* The few places that want the big slab serif instead of a label. */
+.title-display {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  color: var(--ink-alt);
+  font-weight: 400;
+}
+.card--deep .title-display, .card--accent .title-display { color: var(--ink-reverse); }
+p { margin: 0 0 0.85em; }
+a { color: var(--ink-alt); text-underline-offset: 3px; }
+small { font-size: 0.875rem; }
+
+/* Display type is the only place the hot accents may hold letters, and only
+   at 24px bold or larger, per the contract at the top of this file. */
+.display-hot  { font-family: var(--font-display); font-size: var(--step-4); color: var(--ink-display); }
+.display-cool { font-family: var(--font-display); font-size: var(--step-4); color: var(--ink-display-2); }
+
+.label {
+  font-family: var(--font-label);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8125rem;
+  color: var(--ink-strong);
+}
+.label--muted { color: var(--ink); opacity: 0.75; }
+.meta { font-family: var(--font-label); letter-spacing: 0.04em; font-size: 0.875rem; }
+.stat-num { font-family: var(--font-display); font-size: var(--step-4); color: var(--ink-strong); line-height: 1; }
+
+/* ------------------------------------------------------------------ shell */
+.app {
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding: 0 14px calc(var(--nav-h) + 28px);
+}
+.topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0 10px;
+  border-bottom: 3px double var(--rule);
+  margin-bottom: 16px;
+}
+.topbar__mark { flex: 0 0 auto; width: 48px; height: 48px; }
+.topbar__text { min-width: 0; }
+.topbar__title {
+  font-family: var(--font-display); font-size: 1.25rem; line-height: 1;
+  color: var(--ink-strong); margin: 0;
+}
+.topbar__tagline {
+  font-family: var(--font-label); text-transform: uppercase; letter-spacing: 0.16em;
+  font-size: 0.6875rem; color: var(--ink); opacity: 0.8; margin: 3px 0 0;
+}
+.topbar__spacer { margin-left: auto; }
+
+/* --------------------------------------------------------------- patterns */
+.stripe-rule {
+  height: 8px; border: 0; margin: 18px 0;
+  background: repeating-linear-gradient(90deg,
+    var(--deco-hot) 0 14px, var(--deco-warm) 14px 28px,
+    var(--deco-light) 28px 42px, var(--deco-cool) 42px 56px);
+  opacity: 0.9;
+  border-radius: 4px;
+}
+.checker-rule {
+  height: 10px; border: 0; margin: 16px 0;
+  background:
+    repeating-conic-gradient(var(--teal-deep) 0% 25%, transparent 0% 50%) 0 0 / 10px 10px;
+  opacity: 0.55;
+}
+
+/* ------------------------------------------------------------------ cards */
+.card {
+  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  margin: 0 0 var(--gap);
+  box-shadow: 3px 3px 0 var(--rule-soft);
+}
+.card--sunk { background: var(--surface-sunk); }
+.card--deep {
+  background: var(--surface-deep); color: var(--ink-reverse); --focus: var(--deco-light);
+  border-color: var(--teal-deep);
+}
+/* Dark surfaces must recolour every text role they contain, including the
+   big stat figures. Camp Green on Burgundy is 1.16:1 and invisible. */
+.card--deep h1, .card--deep h2, .card--deep h3, .card--deep h4,
+.card--deep .label, .card--deep .meta, .card--deep .stat-num,
+.card--deep dt, .card--deep dd, .card--deep a:not(.btn),
+.card--deep .field__hint { color: var(--ink-reverse); }
+.card--accent {
+  background: var(--surface-accent); color: var(--ink-reverse); --focus: var(--deco-light);
+  border-color: var(--pink-deep);
+}
+.card--accent h1, .card--accent h2, .card--accent h3, .card--accent h4,
+.card--accent .label, .card--accent .meta, .card--accent .stat-num,
+.card--accent dt, .card--accent dd, .card--accent a:not(.btn),
+.card--accent .field__hint { color: var(--ink-reverse); }
+/* Wraps, because at 320px with 200% text a heading and its button cannot
+   share a line and the button was pushed off the right edge of the page. */
+.card__head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+.card__head h3, .card__head h2 { margin: 0; }
+.card__head .card__spacer { margin-left: auto; }
+
+/* ---------------------------------------------------------------- badges */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-label); font-size: 0.75rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.07em;
+  padding: 3px 9px; border-radius: 999px;
+  border: 2px solid var(--rule); background: var(--paper); color: var(--ink);
+  white-space: nowrap;
+}
+/* Warm fills carry Charcoal, which passes on both. */
+.badge--warm  { background: var(--deco-warm);  color: var(--ink-on-warm); border-color: var(--pink-deep); }
+.badge--light { background: var(--deco-light); color: var(--ink-on-warm); border-color: var(--pink-deep); }
+.badge--green { background: var(--teal-deep); color: var(--ink-reverse); border-color: var(--teal-deep); }
+.badge--plum  { background: var(--pink-deep);   color: var(--ink-reverse); border-color: var(--pink-deep); }
+.badge--sample {
+  background: repeating-linear-gradient(135deg,
+    var(--deco-light) 0 6px, #EFD98F 6px 12px);
+  color: var(--ink-on-warm); border-color: var(--pink-deep);
+}
+
+/* --------------------------------------------------------------- buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--tap); padding: 10px 18px;
+  font-family: var(--font-label); font-weight: 600; font-size: 0.9375rem;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  border: 2px solid var(--teal-deep); border-radius: var(--radius);
+  background: var(--teal-deep); color: var(--ink-reverse);
+  box-shadow: 3px 3px 0 var(--rule-soft);
+  cursor: pointer; text-decoration: none;
+  --focus: var(--pink-deep);
+}
+.btn:hover { background: #1A3A2C; }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--rule-soft); }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn--secondary { background: var(--paper); color: var(--ink-strong); }
+.btn--secondary:hover { background: var(--surface-sunk); }
+.btn--warm { background: var(--deco-warm); color: var(--ink-on-warm); border-color: var(--pink-deep); }
+/* Marigold lightens on hover rather than darkens: its text is Charcoal,
+   so going darker would cut contrast instead of raising it. */
+.btn--warm:hover { background: #E3A557; }
+.btn--plum { background: var(--pink-deep); color: var(--ink-reverse); border-color: var(--pink-deep); }
+.btn--plum:hover { background: #5C2F38; }
+.btn--danger { background: var(--paper); color: var(--ink-alt); border-color: var(--pink-deep); }
+.btn--danger:hover { background: #F0DDE1; }
+.btn--small { min-height: 36px; padding: 6px 12px; font-size: 0.8125rem; }
+.btn--block { width: 100%; }
+.btn--row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ------------------------------------------------------------------ forms */
+.field { margin-bottom: 14px; }
+.field > label, .field__label {
+  display: block; margin-bottom: 5px;
+  font-family: var(--font-label); font-weight: 500; font-size: 0.8125rem;
+  text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-strong);
+}
+.card--deep .field > label, .card--deep .field__label,
+.card--accent .field > label, .card--accent .field__label { color: var(--ink-reverse); }
+input[type=text], input[type=number], input[type=password], input[type=date],
+input[type=time], input[type=datetime-local], input[type=search], select, textarea {
+  width: 100%; min-height: var(--tap); padding: 10px 12px;
+  font-size: 1rem;                        /* 16px stops iOS zooming on focus */
+  background: var(--paper); color: var(--ink);
+  border: 2px solid var(--rule); border-radius: var(--radius);
+}
+textarea { min-height: 88px; resize: vertical; line-height: 1.45; }
+.field__hint { display: block; margin-top: 5px; font-size: 0.8125rem; opacity: 0.85; }
+.field--inline { display: flex; align-items: center; gap: 10px; min-height: var(--tap); }
+input[type=checkbox] {
+  width: 24px; height: 24px; accent-color: var(--teal-deep); flex: 0 0 auto;
+}
+.field--inline input[type=checkbox] { width: 24px; height: 24px; }
+/* A checkbox plus its label is one target at least 44px tall, and the label
+   is clickable, so the real hit area is the whole row rather than the box. */
+.check-row { display: flex; align-items: center; gap: 10px; min-height: var(--tap); }
+.check-row label { flex: 1; min-width: 0; cursor: pointer; padding: 10px 0; }
+.field--inline label {
+  margin: 0; text-transform: none; letter-spacing: 0;
+  font-family: var(--font-body); font-size: var(--step-0);
+  flex: 1; min-width: 0; cursor: pointer;
+  display: flex; align-items: center; min-height: var(--tap);
+}
+fieldset { border: 2px solid var(--rule-soft); border-radius: var(--radius); padding: 12px; margin: 0 0 14px; }
+legend { font-family: var(--font-label); text-transform: uppercase; letter-spacing: 0.07em; font-size: 0.8125rem; padding: 0 6px; color: var(--ink-strong); }
+
+.form-error, .form-note {
+  display: block; margin: 8px 0; padding: 10px 12px;
+  border-radius: var(--radius); border: 2px solid var(--pink-deep);
+  background: var(--pink-deep); color: var(--ink-reverse); font-size: 0.9375rem;
+}
+.form-note { border-color: var(--teal-deep); background: var(--teal-deep); }
+
+/* ------------------------------------------------------------- bottom nav */
+.nav {
+  position: fixed; inset: auto 0 0 0; z-index: 40;
+  display: flex; justify-content: center;
+  background: var(--teal-deep);
+  border-top: 3px solid var(--pink-deep);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  --focus: var(--deco-light);
+}
+.nav__inner { display: flex; width: 100%; max-width: var(--shell); }
+.nav__link {
+  flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: var(--nav-h); padding: 8px 2px;
+  color: var(--ink-reverse); text-decoration: none;
+  font-family: var(--font-label); font-size: 0.6875rem;
+  text-transform: uppercase; letter-spacing: 0.07em;
+  border-top: 4px solid transparent;
+  background: none; border-left: 0; border-right: 0; border-bottom: 0; cursor: pointer;
+}
+.nav__link svg { width: 24px; height: 24px; }
+/* Current page is marked by an underline bar, a weight change AND
+   aria-current, so the cue never rests on colour alone. */
+.nav__link[aria-current='page'] {
+  border-top-color: var(--deco-light);
+  background: rgba(229, 196, 94, 0.16);
+  font-weight: 600;
+}
+.nav__badge {
+  position: absolute; transform: translate(16px, -14px);
+  background: var(--deco-light); color: var(--ink-on-warm);
+  border: 2px solid var(--pink-deep); border-radius: 999px;
+  font-size: 0.625rem; font-weight: 700; padding: 0 5px; line-height: 1.35;
+}
+
+/* ---------------------------------------------------------------- lists */
+.stack > * + * { margin-top: var(--gap); }
+.tight > * + * { margin-top: 8px; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list > li + li { margin-top: 8px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.row__spacer { margin-left: auto; }
+.wrap { flex-wrap: wrap; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 380px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* --------------------------------------------------------------- avatars */
+.avatar {
+  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid var(--rule); overflow: hidden;
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 1.0625rem;
+  background: var(--deco-warm); color: var(--ink-on-warm);
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+/* Monogram initials are small text, so every tone here has to clear 4.5:1.
+   Lagoon and Terracotta cannot: Canvas on them is 3.19 and 3.43, and
+   Charcoal is no better. They stay in the palette for borders, fills and
+   illustration, but they never sit under a letter. */
+.avatar--green     { background: var(--teal-deep); color: var(--ink-reverse); }  /* 7.91 */
+.avatar--burgundy  { background: var(--pink-deep);   color: var(--ink-reverse); }  /* 6.81 */
+.avatar--charcoal  { background: var(--ink-base);   color: var(--ink-reverse); }  /* 11.15 */
+.avatar--marigold  { background: var(--deco-warm);  color: var(--ink-on-warm); }  /* 4.91 */
+.avatar--mustard   { background: var(--deco-light); color: var(--ink-on-warm); }  /* 8.00 */
+/* Legacy tones map onto passing ones rather than rendering unreadably. */
+.avatar--lagoon    { background: var(--teal-deep); color: var(--ink-reverse); }
+.avatar--terracotta{ background: var(--pink-deep);   color: var(--ink-reverse); }
+.avatar--sm { width: 32px; height: 32px; font-size: 0.8125rem; }
+.avatar--lg { width: 76px; height: 76px; font-size: 1.75rem; }
+.avatar-stack { display: flex; }
+.avatar-stack .avatar { margin-right: -10px; }
+.avatar-stack .avatar:last-child { margin-right: 0; }
+
+/* --------------------------------------------------------------- toggles */
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg__btn {
+  flex: 1 1 auto; min-height: 40px; padding: 7px 12px;
+  font-family: var(--font-label); font-size: 0.8125rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  background: var(--paper); color: var(--ink-strong);
+  border: 2px solid var(--rule); border-radius: var(--radius);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.seg__btn[aria-pressed='true'], .seg__btn[aria-selected='true'] {
+  background: var(--teal-deep); color: var(--ink-reverse); font-weight: 600;
+}
+.seg__btn[aria-pressed='true']::before, .seg__btn[aria-selected='true']::before {
+  content: '\2713'; font-family: var(--font-body);   /* a tick, not just a fill */
+}
+
+/* --------------------------------------------------------------- progress */
+.meter { margin: 8px 0; }
+.meter__track {
+  height: 14px; border: 2px solid var(--rule); border-radius: 999px;
+  background: var(--surface-sunk); overflow: hidden;
+}
+.meter__fill {
+  height: 100%;
+  background: repeating-linear-gradient(90deg,
+    var(--camp-green) 0 10px, #2E6049 10px 20px);
+}
+.meter__label { font-family: var(--font-label); font-size: 0.8125rem; letter-spacing: 0.05em; }
+
+/* ---------------------------------------------------------------- tables */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
+caption { text-align: left; font-family: var(--font-label); text-transform: uppercase; letter-spacing: 0.07em; font-size: 0.8125rem; padding-bottom: 6px; color: var(--ink-strong); }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--rule-soft); }
+th { font-family: var(--font-label); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.8125rem; background: var(--surface-sunk); }
+
+/* ------------------------------------------------------- install screen */
+.install-steps { list-style: none; margin: 10px 0 0; padding: 0; counter-reset: step; }
+.install-step {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 10px 0; border-top: 2px solid var(--rule-soft);
+}
+.install-step:first-child { border-top: 0; padding-top: 0; }
+.install-step__num {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--teal-deep); color: var(--ink-reverse);
+  font-family: var(--font-display); font-size: 0.9375rem; line-height: 1;
+}
+.install-step__title {
+  margin: 0; font-weight: 700;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.install-step__title svg { color: var(--ink-alt); flex: 0 0 auto; }
+.install-step__body { margin: 3px 0 0; font-size: 0.9375rem; opacity: 0.9; }
+
+/* The home screen nudge: present, but easy to send away for good. */
+.nudge { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.nudge__art { flex: 0 0 auto; }
+.nudge__actions { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; }
+@media (min-width: 420px) {
+  .nudge__actions { width: auto; margin-left: auto; }
+}
+
+/* ----------------------------------------------------------------- misc */
+.empty {
+  border: 2px dashed var(--rule-soft); border-radius: var(--radius-lg);
+  padding: 20px 16px; text-align: center; background: var(--surface-sunk);
+}
+.offline-banner {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--pink-deep); color: var(--ink-reverse);
+  font-family: var(--font-label); text-transform: uppercase; letter-spacing: 0.07em;
+  font-size: 0.75rem; text-align: center; padding: 7px 10px;
+  border-bottom: 2px solid var(--teal-deep);
+}
+.conflict {
+  border-left: 8px solid var(--deco-hot);
+  background: var(--surface-sunk);
+  padding: 10px 12px; border-radius: var(--radius);
+}
+.ticket {
+  position: relative; background: var(--surface-sunk);
+  border: 2px dashed var(--rule); border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.footer {
+  margin: 26px 0 10px; padding-top: 14px;
+  border-top: 3px double var(--rule);
+  font-size: 0.8125rem; opacity: 0.9; text-align: center;
+}
+.spinner {
+  width: 26px; height: 26px; margin: 24px auto; border-radius: 50%;
+  border: 4px solid var(--rule-soft); border-top-color: var(--teal-deep);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Larger phones and up: a touch more breathing room. */
+@media (min-width: 420px) {
+  :root { --step-0: 1.09375rem; }
+  .app { padding-left: 18px; padding-right: 18px; }
+}
+
+@media (prefers-contrast: more) {
+  :root { --rule-soft: rgba(36, 76, 59, 0.55); }
+  .card { box-shadow: none; }
+}
+
+/* ===========================================================================
+   FANTASY JACKET
+   The ranked sheet, the song chooser, and the scored results.
+
+   Contrast notes, all measured: the point number on each slot is Charcoal on
+   Mustard at 8.00:1, which is why the numbers sit on Mustard and not on
+   Marigold. Hit and miss both carry a mark as well as a colour, so the
+   result of a pick never rests on colour alone. Nothing here sets Marigold,
+   Mustard, Terracotta or Lagoon as type on Canvas.
+   ========================================================================= */
+
+.plain-list { margin: 0; padding-left: 1.1em; }
+.plain-list > li { margin: 0 0 6px; }
+.plain-list.row { padding-left: 0; list-style: none; }
+
+.notice {
+  border: 2px dashed var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  padding: 10px 12px;
+  margin: 0 0 10px;
+}
+
+/* ------------------------------------------------------------ the sheet */
+.slot-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: none;
+}
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 8px 10px;
+  margin: 0 0 8px;
+  min-height: var(--tap);
+}
+.slot--empty {
+  border-style: dashed;
+  background: transparent;
+}
+.slot__points {
+  flex: 0 0 auto;
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border: 2px solid var(--rule);
+  border-radius: 999px;
+  background: var(--deco-light);          /* Charcoal on Mustard, 8.00:1 */
+  color: var(--ink-on-warm);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1;
+}
+.slot--empty .slot__points {
+  background: transparent;
+  color: var(--ink);
+  border-style: dashed;
+}
+.slot__body { flex: 1 1 auto; min-width: 0; }
+.slot__label { display: block; font-weight: 500; }
+.slot--empty .slot__label { color: var(--ink); opacity: 0.75; font-style: italic; }
+.slot__meta {
+  display: block;
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-strong);
+}
+.slot__tools { flex: 0 0 auto; display: flex; gap: 4px; }
+
+.icon-btn {
+  min-width: var(--tap); min-height: var(--tap);
+  display: grid; place-items: center;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink-strong);
+  font-size: 1.0625rem;
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--surface-sunk); }
+.icon-btn:active { transform: translate(1px, 1px); }
+.icon-btn[disabled] { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+/* ---------------------------------------------------------- the chooser */
+details.group {
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  margin: 0 0 8px;
+}
+details.group > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  cursor: pointer;
+  font-family: var(--font-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-strong);
+}
+details.group[open] > summary { border-bottom: 2px solid var(--rule-soft); }
+
+.song-grid { display: flex; flex-direction: column; padding: 8px; gap: 6px; }
+
+.song-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  min-height: var(--tap);
+  border: 2px solid var(--rule-soft);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.song-btn:hover { background: var(--surface-sunk); border-color: var(--rule); }
+.song-btn:active { transform: translate(1px, 1px); }
+.song-btn[disabled] { cursor: not-allowed; }
+.song-btn[disabled]:hover { background: var(--surface); border-color: var(--rule-soft); }
+.song-btn__title { display: block; font-weight: 500; }
+.song-btn__meta {
+  display: block;
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-strong);
+}
+/* Already on the sheet. The tick in the label carries this too, so the
+   border is a reinforcement and never the only signal. */
+.song-btn--taken {
+  border-color: var(--rule);
+  border-style: dashed;
+  background: var(--surface-sunk);
+  opacity: 1;
+}
+.song-btn--taken .song-btn__meta { color: var(--ink-alt); }
+
+/* ---------------------------------------------------------- the results */
+.pick-mark {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.pick-mark--hit { color: var(--ink-strong); }   /* Camp Green, 7.91:1 */
+.pick-mark--miss { color: var(--ink-alt); }     /* Burgundy, 6.81:1 */
+
+/* ------------------------------------------------- autocomplete slot field
+   Each slot on a Fantasy Jacket sheet is a combobox: type a few letters and
+   pick a song from the suggestions. The highlighted suggestion is Canvas on
+   Camp Green at 7.91:1, and it also carries a thick left edge, so the
+   highlight never rests on colour alone. */
+.ac { position: relative; flex: 1 1 auto; min-width: 0; }
+.ac > input[type=text] {
+  width: 100%;
+  margin: 0;
+  min-height: var(--tap);
+}
+.ac-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  /* vh ignores the on-screen keyboard, so 44vh put the bottom of the list
+     behind it and those rows could not be reached. dvh tracks the visible
+     area, and the px cap keeps the list to about five rows on any phone. */
+  max-height: 240px;
+  max-height: min(240px, 40dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--rule-soft);
+}
+.ac-option {
+  padding: 8px 10px;
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  border-left: 4px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ac-option:hover { background: var(--surface-sunk); }
+.ac-option--active {
+  background: var(--surface-deep);
+  border-left-color: var(--deco-warm);
+}
+.ac-option--active .ac-option__title { color: var(--ink-reverse); }
+.ac-option__title { font-weight: 500; }
+.ac-hint {
+  margin: 2px 0 0;
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-strong);
+}
+.ac-hint:empty { display: none; }
+
+/* A song title needs the full width of a phone, so the field gets its own
+   line with the point badge and the controls sharing the line above it.
+   Squeezing all four onto one row left about 110px for the title, which
+   truncated most of the catalogue. */
+.slot {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 10px;
+  overflow: visible;
+}
+.slot > .slot__points { grid-row: 1; grid-column: 1; }
+.slot > .ac           { grid-row: 1; grid-column: 2; }
+.slot > .slot__tools  { grid-row: 2; grid-column: 2; justify-self: end; }
+
+/* Above the fixed bottom navigation, so a suggestion list opening from one
+   of the lower slots is not hidden behind it. */
+.ac-list { z-index: 60; }
+
+/* ------------------------------------------------------- module index tiles
+   Two columns on a phone, so each tile is wide enough for a real sentence
+   under the name rather than a cropped word. Tile text is Charcoal and Camp
+   Green on Canvas, both well clear of AA. */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 96px;
+  padding: 12px;
+  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: var(--radius-lg);
+  box-shadow: 3px 3px 0 var(--rule-soft);
+  text-decoration: none;
+  color: inherit;
+}
+.tile:hover { background: var(--surface-sunk); }
+.tile:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--rule-soft); }
+.tile__icon { color: var(--ink-strong); line-height: 0; margin-bottom: 4px; }
+.tile__label {
+  font-family: var(--font-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-strong);
+  line-height: 1.15;
+}
+.tile__meta { font-size: 0.875rem; color: var(--ink); line-height: 1.25; }
+
+/* One column once the text is large enough that two would wrap to shreds. */
+@media (max-width: 340px) {
+  .tile-grid { grid-template-columns: 1fr; }
+}
+
+/* --------------------------------------------- camp colour, made visible
+   Marigold and Mustard cannot be text on Canvas, and Lagoon and Terracotta
+   cannot carry text as fills, so colour has to arrive as fills behind dark
+   ink, and as icons, edges, and rules, which are graphics rather than type.
+
+   Every pairing below is measured: Marigold with Charcoal 5.08, Camp Green
+   with Canvas 7.95, Burgundy with Canvas 6.81. The three badge variants keep
+   their old names so no view breaks, and point at fills that can hold text. */
+
+.badge--blue { background: var(--marigold);   color: var(--ink-on-warm); border-color: var(--camp-green); }
+.badge--teal { background: var(--camp-green); color: var(--ink-reverse); border-color: var(--camp-green); }
+.badge--pink { background: var(--burgundy);   color: var(--ink-reverse); border-color: var(--burgundy); }
+
+/* Module tiles: each takes a camp colour on its top edge and its icon. The
+   edge is a graphic and owes 3.0, not 4.5. Icons cycle only through the four
+   that clear 3.0 on Canvas: Camp Green 7.95, Burgundy 6.81, Terracotta 3.43,
+   Lagoon 3.19. Marigold at 2.27 and Mustard at 1.39 stay on edges alone. */
+.tile { border-top-width: 6px; }
+.tile-grid > .tile:nth-child(5n+1) { border-top-color: var(--lagoon); }
+.tile-grid > .tile:nth-child(5n+1) .tile__icon { color: var(--camp-green); }
+.tile-grid > .tile:nth-child(5n+2) { border-top-color: var(--marigold); }
+.tile-grid > .tile:nth-child(5n+2) .tile__icon { color: var(--terracotta); }
+.tile-grid > .tile:nth-child(5n+3) { border-top-color: var(--terracotta); }
+.tile-grid > .tile:nth-child(5n+3) .tile__icon { color: var(--burgundy); }
+.tile-grid > .tile:nth-child(5n+4) { border-top-color: var(--burgundy); }
+.tile-grid > .tile:nth-child(5n+4) .tile__icon { color: var(--lagoon); }
+.tile-grid > .tile:nth-child(5n+5) { border-top-color: var(--mustard); }
+.tile-grid > .tile:nth-child(5n+5) .tile__icon { color: var(--camp-green); }
+
+/* Section headings get a short rule under them, cycling the palette, so
+   colour appears down the page rather than only at the top. Non-text. */
+.stack > section > h2::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: var(--deco-cool);
+}
+.stack > section:nth-of-type(5n+2) > h2::after { background: var(--marigold); }
+.stack > section:nth-of-type(5n+3) > h2::after { background: var(--terracotta); }
+.stack > section:nth-of-type(5n+4) > h2::after { background: var(--burgundy); }
+.stack > section:nth-of-type(5n+5) > h2::after { background: var(--mustard); }
+
+/* ===========================================================================
+   FIELD GUIDE EXTENSION
+   ---------------------------------------------------------------------------
+   Appended, never edited above this line. Three primitives the Field Guide
+   direction needs and the existing component set does not have. Nothing here
+   redefines .card, .badge, .btn, .ticket, or .avatar, so every view that
+   predates this block renders exactly as it did.
+
+   Colour comes only from role tokens and the camp palette. Where a tone
+   cannot legally carry text, the rule below reaches for a darkened companion
+   rather than letting the tone through.
+   =========================================================================== */
+
+/* --- 1. perforated two-part ticket ---------------------------------------
+   .ticket on its own keeps its single dashed box. .ticket--split turns it
+   into a stub and a body divided by a perforation. The border goes solid on
+   the modifier only, because a dashed outer edge plus a dashed inner tear
+   reads as noise. */
+
+.ticket--split {
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+  border-style: solid;
+  background: var(--surface);
+}
+
+.ticket__stub {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 64px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  background: var(--surface-sunk);
+  font-family: var(--font-label);
+}
+
+/* The tear itself. The dashed rule is the stub's own right border, which
+   leaves both pseudo-elements free to be the notches. Each notch is a disc
+   straddling the tear line; the parent's overflow clip turns each one into a
+   bite out of the edge, which is what makes the two halves read as
+   physically separated rather than merely divided. */
+.ticket__stub { border-right: 3px dashed var(--rule); }
+
+.ticket__stub::before,
+.ticket__stub::after {
+  content: '';
+  position: absolute;
+  right: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  z-index: 1;
+}
+.ticket__stub::before { top: -8px; }
+.ticket__stub::after  { bottom: -8px; }
+
+.ticket__stub-label {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.ticket__stub-value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.05;
+  color: var(--ink-strong);
+}
+
+.ticket__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 12px 14px;
+}
+
+/* At 320px, or at 200% text, the two halves stop fitting side by side. The
+   stub becomes a header strip and the tear turns horizontal. */
+@media (max-width: 360px) {
+  .ticket--split { flex-direction: column; }
+  .ticket__stub {
+    min-width: 0;
+    flex-direction: row;
+    gap: 8px;
+    align-items: baseline;
+    justify-content: flex-start;
+    text-align: left;
+    padding: 8px 14px;
+  }
+  .ticket__stub {
+    border-right: 0;
+    border-bottom: 3px dashed var(--rule);
+  }
+  .ticket__stub::before { top: auto; bottom: -9px; right: auto; left: -8px; }
+  .ticket__stub::after  { bottom: -9px; right: -8px; }
+  .ticket__stub-value { font-size: 1.25rem; }
+}
+
+/* --- 2. paper grain ------------------------------------------------------
+   A single fixed overlay element, decorative only. art.js already exports
+   grainDefs(), but those are feDisplacementMap filters for roughening the
+   edges of SVG artwork, which is a different job from laying a tooth over
+   the whole page, so this carries its own tileable noise.
+
+   It must never intercept a tap, never sit above a focus ring, and never
+   survive into a high-contrast or printed rendering. */
+
+#grain {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='11'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23g)' opacity='0.3'/></svg>");
+}
+
+@media (forced-colors: active) { #grain { display: none; } }
+@media print { #grain { display: none; } }
+
+/* --- 3. stamped roster disc ----------------------------------------------
+   The Field Guide counterpart to .avatar. Where .avatar fills the disc with
+   the tone and puts light text on it, .stamp leaves the disc on paper and
+   spends the tone on a ring, which is what lets every tone in the palette be
+   used. Marigold and Mustard cannot be a filled disc behind a letter, and
+   Lagoon and Terracotta cannot either; as rings they all can.
+
+   Two guarantees are built in. The monogram always uses --stamp-ink, a
+   darkened companion measured at 4.5 or better on both Canvas and Surface
+   Sunk. The disc always carries a thin dark rim, so its boundary clears 3.0
+   even when the ring itself is Mustard at 1.39. */
+
+.stamp {
+  --stamp-ring: var(--camp-green);
+  --stamp-ink:  var(--camp-green);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 4px solid var(--stamp-ring);
+  box-shadow: 0 0 0 1px var(--stamp-ink);
+}
+
+.stamp__mark {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1;
+  color: var(--stamp-ink);
+}
+
+.stamp img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+
+.stamp--sm { width: 38px; height: 38px; border-width: 3px; }
+.stamp--sm .stamp__mark { font-size: 0.9375rem; }
+.stamp--lg { width: 74px; height: 74px; border-width: 5px; }
+.stamp--lg .stamp__mark { font-size: 1.875rem; }
+
+/* Tone modifiers take the same names as the avatar_tone values already in
+   the database, so a view can swap .avatar for .stamp without a data change.
+   Each ink is measured on Canvas and on Surface Sunk. */
+.stamp--green      { --stamp-ring: var(--camp-green); --stamp-ink: var(--camp-green); } /* 7.95 / 7.31 */
+.stamp--burgundy   { --stamp-ring: var(--burgundy);   --stamp-ink: var(--burgundy);   } /* 6.81 / 6.26 */
+.stamp--charcoal   { --stamp-ring: var(--charcoal);   --stamp-ink: var(--charcoal);   } /* 11.53 / 10.61 */
+.stamp--marigold   { --stamp-ring: var(--marigold);   --stamp-ink: #8A5614;           } /* 5.04 / 4.64 */
+.stamp--mustard    { --stamp-ring: var(--mustard);    --stamp-ink: #6E5A18;           } /* 5.50 / 5.06 */
+.stamp--lagoon     { --stamp-ring: var(--lagoon);     --stamp-ink: #2A6B68;           } /* 5.07 / 4.67 */
+.stamp--terracotta { --stamp-ring: var(--terracotta); --stamp-ink: #8A3A24;           } /* 6.37 / 5.85 */
+
+/* A stamp used as a button or link keeps the standard focus ring. */
+.stamp:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* --- 4. the now strip ----------------------------------------------------
+   A band under the header carrying what is on and what is next, on every
+   screen. Camp Green with Canvas text measures 7.95, and the flag is
+   Marigold with Charcoal at 5.08, so both clear AA comfortably.
+
+   It is one line that wraps rather than two lines that stack, and the whole
+   band is the tap target, which puts it well past 44px on any phone. */
+
+.now-strip {
+  background: var(--surface-deep);
+  border-bottom: 3px solid var(--deco-warm);
+}
+.now-strip__link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  padding: 10px 16px;
+  min-height: 44px;
+  color: var(--ink-reverse);
+  text-decoration: none;
+}
+.now-strip__link:focus-visible {
+  outline: 3px solid var(--deco-light);
+  outline-offset: -3px;
+}
+.now-strip__flag {
+  flex: none;
+  background: var(--deco-warm);
+  color: var(--ink-on-warm);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* Something happening right now gets the brighter flag, so a glance tells
+   the two states apart without reading the words. */
+.now-strip__flag--live { background: var(--deco-light); }
+.now-strip__title {
+  font-weight: 700;
+  min-width: 0;
+}
+.now-strip__when,
+.now-strip__where {
+  font-size: 0.8125rem;
+  opacity: 0.92;
+}
+.now-strip__where::before { content: '· '; }
+
+/* --- 5. merit badges and stitched patches -------------------------------
+   The Field Guide look taken to its conclusion: cards that read as cloth
+   patches, tabs as stitched pills, and round medallions for the badges.
+
+   Everything here goes through role tokens, so this survives another
+   palette change the way the rest of the app did. Two rules from the
+   contract at the top of this file apply with particular force: Lagoon and
+   Terracotta appear only as rings, dashes, and borders, never as a fill
+   behind text; and Marigold and Mustard are trim only. */
+
+/* A card with a second, stitched line inside its edge. The dash is drawn by
+   a pseudo-element rather than a second border so it can sit inboard of the
+   corner radius and read as thread rather than as a frame. */
+.card--patch {
+  position: relative;
+  background: var(--surface-sunk);
+  border: 2px solid var(--ink-strong);
+  border-radius: 14px;
+  box-shadow: 0 2px 0 rgba(40, 45, 40, 0.12);
+}
+.card--patch::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 2px dashed var(--deco-warm);
+  border-radius: 10px;
+  pointer-events: none;
+}
+/* The stitch colour follows the card's subject where one is set. */
+.card--patch.is-cool::before { border-color: var(--deco-cool); }
+.card--patch.is-hot::before  { border-color: var(--deco-hot); }
+.card--patch.is-plum::before { border-color: var(--surface-accent); }
+
+/* Stitched pill, used for the trip sub-tabs and the day tabs. Dashed when
+   resting, solid with a Marigold edge when selected, so the active state is
+   carried by weight and fill rather than by colour alone. */
+.pill--stitched {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  background: var(--surface-sunk);
+  color: var(--ink);
+  border: 2px dashed var(--ink-strong);
+  border-radius: 999px;
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.pill--stitched[aria-selected='true'],
+.pill--stitched.is-active {
+  background: var(--surface-deep);
+  color: var(--ink-reverse);
+  border-style: solid;
+  border-color: var(--deco-warm);
+}
+.pill--stitched:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* A small sewn-on label: a crew role, a payment state, a count. Every
+   variant below is a measured pairing. Camp Green and Burgundy take Canvas
+   at 7.95 and 6.81; Marigold and Mustard take Charcoal at 5.08 and 8.28.
+   There is deliberately no Lagoon or Terracotta variant, because neither
+   can hold text as a fill. */
+.patch-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  border: 1px dashed currentColor;
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.patch-tag--green    { background: var(--surface-deep);   color: var(--ink-reverse); }
+.patch-tag--burgundy { background: var(--surface-accent); color: var(--ink-reverse); }
+.patch-tag--warm     { background: var(--deco-warm);      color: var(--ink-on-warm); }
+.patch-tag--light    { background: var(--deco-light);     color: var(--ink-on-warm); }
+.patch-tag--quiet    { background: transparent;           color: var(--ink); border-style: dashed; }
+
+/* The medallion. Canvas face, a coloured ring for the subject, and a
+   Marigold thread line inset just inside it. The artwork sits in the middle
+   and is decorative, so it owes 3.0 rather than 4.5. */
+.merit-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--ink-strong);
+  box-shadow: inset 0 0 0 2px var(--deco-warm), 0 2px 4px rgba(40, 45, 40, 0.16);
+}
+.merit-badge { overflow: hidden; }
+.merit-badge svg { width: 100%; height: 100%; display: block; }
+.merit-badge--burgundy   { border-color: var(--ink-alt); }
+.merit-badge--terracotta { border-color: var(--deco-hot); }
+.merit-badge--lagoon     { border-color: var(--deco-cool); }
+.merit-badge--sm { width: 44px; height: 44px; border-width: 2px; }
+.merit-badge--lg { width: 84px; height: 84px; }
+
+/* A badge nobody has earned yet reads as an empty slot rather than as a
+   broken one. Not greyscale: the ring stays, the fill goes. */
+.merit-badge--locked {
+  background: var(--surface-sunk);
+  border-style: dashed;
+  box-shadow: none;
+  opacity: 0.72;
+}
+
+.merit-row {
+  display: flex;
+  gap: 0.85rem;
+  overflow-x: auto;
+  padding: 0.25rem 0 0.5rem;
+  scrollbar-width: thin;
+}
+.merit-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 78px;
+  text-align: center;
+}
+.merit-item__label {
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-strong);
+  line-height: 1.15;
+}
+.merit-item__count {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+/* A card that leads with its badge: emblem on the left, content on the
+   right. Wraps to stacked below 360px rather than squeezing the text. */
+.patch-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+.patch-row__body { flex: 1 1 auto; min-width: 0; }
+
+@media (max-width: 360px) {
+  .merit-badge     { width: 54px; height: 54px; }
+  .merit-badge--lg { width: 68px; height: 68px; }
+  .patch-row       { flex-wrap: wrap; }
+}
+
+/* === 6. FIELD GUIDE: the mockup look ====================================
+   A poster masthead, ornamented section headings, a live status card, a
+   scalloped progress ticket, and patch cards that lead with a medallion.
+
+   Appended, so nothing above changes. Where a rule here lands on the same
+   selector as an earlier one it wins by document order, which is how the
+   masthead and nav take their new form without the old rules being edited.
+   ======================================================================== */
+
+/* --- masthead ----------------------------------------------------------
+   Two forms. The full poster on home, and a compact band elsewhere that
+   keeps the emblem and swaps the wordmark for the page name. */
+.topbar {
+  display: block;
+  background: var(--surface);
+  border-bottom: 2px solid var(--rule);
+  padding: 0;
+}
+.masthead__strap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 14px;
+  background: var(--surface-sunk);
+  border-bottom: 1px solid var(--rule-soft);
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-strong);
+}
+.masthead__strap svg { width: 15px; height: 15px; display: block; }
+
+.masthead__full { padding: 16px 16px 14px; text-align: center; }
+.masthead__word {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--ink-display);          /* Terracotta: 3.43, display sizes only */
+  letter-spacing: 0.01em;
+}
+.masthead__sub {
+  margin: 8px 0 0;
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-strong);
+}
+.masthead__where {
+  margin: 3px 0 0;
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.masthead__page { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.masthead__page .masthead__emblem { width: 52px; height: 52px; flex: none; }
+.masthead__page .masthead__emblem svg { width: 100%; height: 100%; display: block; }
+.masthead__eyebrow {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.masthead__name {
+  margin: 1px 0 0;
+  font-family: var(--font-label);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.masthead__meta {
+  margin: 2px 0 0;
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-strong);
+}
+.masthead__me { margin-left: auto; flex: none; }
+
+/* --- ornamented section heading ----------------------------------------
+   Centred, with a short spark either side. The sparks are drawn with
+   pseudo-elements and marked decorative, so a screen reader hears only the
+   heading text. */
+.camp-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px 0 10px;
+  font-family: var(--font-label);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-alt);
+  text-align: center;
+}
+.camp-head::before,
+.camp-head::after {
+  content: '';
+  width: 18px;
+  height: 11px;
+  flex: none;
+  background: var(--deco-hot);
+  -webkit-mask: repeating-linear-gradient(115deg, #000 0 2px, transparent 2px 5px);
+  mask: repeating-linear-gradient(115deg, #000 0 2px, transparent 2px 5px);
+}
+.camp-head--green { color: var(--ink-strong); }
+
+/* --- live camp status --------------------------------------------------
+   The now strip in its card form, used on home where there is room for the
+   next item underneath. Camp Green ground: Canvas text 7.95, the Mustard
+   label 6.47, and the Mustard pill carries Charcoal at 8.28. */
+.live-card {
+  display: block;
+  background: var(--surface-deep);
+  color: var(--ink-reverse);
+  border-radius: 14px;
+  padding: 13px 15px 12px;
+  text-decoration: none;
+  margin: 0 0 4px;
+}
+.live-card:focus-visible { outline: 3px solid var(--deco-light); outline-offset: 2px; }
+.live-card__top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.live-card__eyebrow {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--deco-light);
+}
+.live-card__flag {
+  margin-left: auto;
+  background: var(--deco-light);
+  color: var(--ink-on-warm);
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.live-card__title {
+  margin: 6px 0 2px;
+  font-family: var(--font-label);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.live-card__where { margin: 0; font-size: 0.9375rem; opacity: 0.95; }
+.live-card__next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(242, 232, 211, 0.3);
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.live-card__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--deco-light); flex: none; }
+
+/* --- progress ticket ---------------------------------------------------
+   A card with a torn edge down both sides, made by masking half-circles
+   out of the background rather than by drawing them, so it works on any
+   surface colour. */
+.progress-ticket {
+  position: relative;
+  background: var(--surface-sunk);
+  border-radius: 12px;
+  padding: 14px 22px;
+  margin: 0 6px;
+}
+/* The torn edge. Two columns of half-discs in the page colour, laid over
+   the card's own sides. Drawn rather than masked, because mask-composite
+   still differs between the prefixed and unprefixed syntaxes and a wrong
+   guess there loses the whole card rather than just its edge. */
+.progress-ticket::before,
+.progress-ticket::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  width: 12px;
+  pointer-events: none;
+  background-image: radial-gradient(circle 6px at 50% 50%, var(--surface) 97%, transparent 100%);
+  background-size: 12px 22px;
+  background-repeat: repeat-y;
+}
+.progress-ticket::before { left: -6px; }
+.progress-ticket::after  { right: -6px; }
+
+.progress-ticket__head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.progress-ticket__dots { display: flex; gap: 5px; margin-left: auto; }
+.progress-dot {
+  width: 17px; height: 17px; border-radius: 50%; flex: none;
+  border: 2px solid var(--rule-soft); background: transparent;
+}
+.progress-dot--done { background: var(--surface-deep); border-color: var(--surface-deep); }
+.progress-dot--now  { background: var(--deco-warm);    border-color: var(--deco-warm); }
+.progress-bar {
+  height: 10px; border-radius: 999px; margin-top: 8px; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--rule-soft);
+}
+.progress-bar__fill {
+  height: 100%;
+  background: repeating-linear-gradient(115deg,
+    var(--surface-deep) 0 7px, var(--deco-cool) 7px 14px);
+}
+.progress-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.progress-list li { display: flex; gap: 9px; align-items: flex-start; font-size: 0.9375rem; }
+.progress-list .tick { flex: none; width: 19px; height: 19px; margin-top: 1px; }
+
+/* --- patch card: medallion on the left --------------------------------- */
+.patch-card { display: flex; gap: 13px; align-items: flex-start; }
+.patch-card__body { flex: 1 1 auto; min-width: 0; }
+.patch-card__title {
+  margin: 0 0 2px;
+  font-family: var(--font-label);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.patch-card__meta {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-strong);
+}
+
+/* --- crew strip on home ------------------------------------------------ */
+.crew-strip { display: flex; gap: 14px; overflow-x: auto; padding: 2px 0 6px; }
+.crew-strip__item { min-width: 72px; text-align: center; flex: none; }
+.crew-strip__name {
+  display: block; margin-top: 6px; font-size: 0.875rem; font-weight: 600; color: var(--ink);
+}
+.crew-strip__tag { margin-top: 5px; display: block; }
+
+@media (max-width: 360px) {
+  .masthead__word  { font-size: 2rem; }
+  .masthead__name  { font-size: 1.25rem; }
+  .live-card__title { font-size: 1.25rem; }
+}
+
+/* --- the embroidered patches -------------------------------------------
+   A photographed patch brings its own stitched rim, so the ring this
+   stylesheet draws around a vector medallion has to come off or the badge
+   ends up wearing two. The disc is still clipped round, because the source
+   crops are square and the corners would otherwise show. */
+.merit-badge--photo {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+.merit-badge--photo img { width: 100%; height: 100%; display: block; object-fit: contain; }
+
+/* Unearned: the patch is there but not yet sewn on. Faded rather than grey,
+   so it still reads as the same badge. */
+.merit-badge--photo.merit-badge--locked { opacity: 0.5; }
+.merit-badge--photo.merit-badge--locked img { filter: saturate(0.3); }
+
+/* === 7. BADGE DESCRIPTIONS ==============================================
+   Additive. No rule above this line is touched.
+
+   A patch in the home strip becomes a button that opens one shared panel
+   beneath the strip. The alternative was a popover per badge, which buys a
+   focus trap, an Escape handler, and a scroll lock in exchange for three
+   lines of text.
+   ----------------------------------------------------------------------- */
+
+.merit-board { display: block; }
+
+/* The button reset. Everything that makes a patch look like a patch is
+   already on .merit-item, so this strips only the chrome a <button> brings
+   with it and leaves the layout alone. */
+.merit-item--btn {
+  /* The earned state is a .visually-hidden span, and that helper is
+     position:absolute. Without a positioned ancestor it anchors to the page
+     rather than to the button, and because the strip scrolls sideways the
+     eighth one lands 470px off the right edge and drags the document out
+     with it. Containing it here is the whole fix. */
+  position: relative;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  margin: 0;
+  padding: 4px 2px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 10px;
+}
+.merit-item--btn:hover { background: var(--surface-sunk); }
+.merit-item--btn[aria-expanded='true'] { background: var(--surface-sunk); }
+
+/* The strip scrolls sideways, which clips anything drawn outside a child's
+   box, so this ring is drawn inside the button rather than around it. The
+   global rule would put it 2px out and lose an edge of it at either end. */
+.merit-item--btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+
+/* The panel. Sunk paper under a dashed rule, so it reads as a note added to
+   the page rather than another card competing with the ones around it. */
+.merit-detail {
+  margin: 2px 0 4px;
+  padding: 10px 12px 12px;
+  background: var(--surface-sunk);
+  border-top: 2px dashed var(--rule-soft);
+  border-radius: 0 0 6px 6px;
+}
+.merit-detail__name {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-strong);
+}
+.merit-detail__blurb {
+  margin: 4px 0 0;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.merit-detail__who {
+  margin: 6px 0 0;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* A pointer gets a hover tint; a touch screen does not, and on a phone the
+   tint would stick after a tap and read as a second selected state. */
+@media (hover: none) {
+  .merit-item--btn:hover { background: transparent; }
+  .merit-item--btn[aria-expanded='true'] { background: var(--surface-sunk); }
+}
+
+/* === 8. THE FILE INPUT =================================================
+   Additive. The only one in the app is the photo picker on the camper
+   card, and it was invisible until R2 was switched on.
+
+   A file input sizes itself to its button plus a filename, ignores its
+   container, and will not shrink. At 390px it hung 14px off the right of
+   the screen and at 320px it hung 84px off, taking the whole page with it.
+   ----------------------------------------------------------------------- */
+
+input[type='file'] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  padding: 8px;
+  border: 2px solid var(--rule-soft);
+  border-radius: var(--radius);
+  background: var(--surface-sunk);
+}
+
+/* The button inside it is drawn by the browser and inherits nothing, so it
+   is styled here to match the app's small secondary button. */
+input[type='file']::file-selector-button {
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-reverse);
+  background: var(--surface-deep);
+  border: 0;
+  border-radius: var(--radius);
+  padding: 9px 14px;
+  margin-right: 10px;
+  cursor: pointer;
+  min-height: 44px;
+}
+input[type='file']:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* === 9. THE PHOTO CROPPER ==============================================
+   Additive. The round frame on the camper card.
+
+   The circle is a ring drawn over a square canvas rather than a clip on the
+   canvas itself, because the canvas has to stay a plain rectangle for the
+   drawing arithmetic to be worth reading. The part outside the circle is
+   dimmed instead of hidden, which also shows what is about to be cut.
+   ----------------------------------------------------------------------- */
+
+.cropper { margin-top: 12px; }
+
+.cropper__stage {
+  position: relative;
+  width: 240px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.cropper__frame {
+  display: block;
+  width: 240px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius);
+  background: var(--surface-sunk);
+  /* Without this a drag on the picture scrolls the page instead. */
+  touch-action: none;
+  cursor: grab;
+}
+.cropper__frame:active { cursor: grabbing; }
+.cropper__frame:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* The circle sits on top and takes no pointer events, so dragging still
+   reaches the canvas underneath. */
+.cropper__stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: var(--radius);
+  background: rgba(40, 45, 40, 0.5);
+  /* Transparent inside the circle, solid outside it: the dimmed part is the
+     part about to be cut off, not the part being kept. */
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0 49%, #000 49.6%);
+  mask: radial-gradient(circle at 50% 50%, transparent 0 49%, #000 49.6%);
+}
+
+/* A ring so the edge of the crop is visible against a pale photo. */
+.cropper__stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--rule);
+  margin: 1px;
+}
+
+.cropper input[type='range'] { width: 100%; }
+
+/* === 10. THE TRAIL MAP ROW ============================================
+   Additive. A listing with its own Going button.
+
+   The card is not a link any more, because a <button> inside an <a> is
+   invalid and a screen reader cannot make sense of it. Instead the title
+   is the link and its pseudo-element stretches over the whole card, so
+   tapping anywhere still opens the listing. The button then sits on its
+   own layer above that sheet.
+   ----------------------------------------------------------------------- */
+
+.listing-row { position: relative; }
+
+.listing-row__link { color: inherit; text-decoration: none; }
+.listing-row__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+/* The ring hugs the title rather than the whole card, which is the honest
+   thing to show: the title is what is focused. */
+.listing-row__link:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.listing-row__foot { display: flex; margin-top: 10px; }
+
+/* Above the stretched link, so a tap here marks you going instead of
+   opening the listing. */
+.listing-row__add { position: relative; z-index: 1; }
+.listing-row__add[aria-pressed='true'] {
+  background: var(--surface-accent);
+  color: var(--ink-reverse);
+  border-color: var(--rule);
+}
+.listing-row__add[aria-pressed='true']::before { content: '\2713\00a0'; }
+.listing-row__add:disabled { opacity: 0.55; }
+
+/* === 11. STACKED, NOT SCROLLED =========================================
+   Additive. The badge strip and the crew strip on the home screen.
+
+   Both were flex rows that scrolled sideways. On a 390px phone that meant
+   719px of badges in a 362px window, so four of eight were off screen, and
+   the unearned ones are half the point of showing them. A sideways scroll
+   inside a page that already scrolls down is also the one people miss.
+
+   Four badges a row at every width, so eight is always two rows and never
+   three. The column gap carries the narrow case: at 320px four columns of
+   67px leave the 64px patch its full size rather than squeezing it.
+   ----------------------------------------------------------------------- */
+
+.merit-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 8px;
+  row-gap: 14px;
+  overflow-x: visible;
+  align-items: start;
+}
+.merit-item { min-width: 0; }
+.merit-item__label { overflow-wrap: anywhere; }
+
+/* min() rather than a fixed width: the patch keeps its 64px everywhere it
+   fits and shrinks only on a screen too narrow for it. */
+.merit-row .merit-badge {
+  width: min(64px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* The ring was drawn inside the button because the row used to scroll and
+   clipped anything outside it. Nothing clips now, so it can sit outside
+   where it is easier to see. */
+.merit-item--btn:focus-visible { outline-offset: 2px; }
+
+.crew-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  column-gap: 10px;
+  row-gap: 14px;
+  overflow-x: visible;
+  align-items: start;
+}
+.crew-strip__item { min-width: 0; }
+.crew-strip__name { overflow-wrap: anywhere; }
+
+/* A title is now in a column rather than a strip, so a long one would push
+   into the next person. It is capped and clipped here; the whole thing is
+   on the camper card, which is a tap away. */
+.crew-strip .patch-tag {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}

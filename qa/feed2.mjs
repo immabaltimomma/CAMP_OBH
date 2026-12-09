@@ -1,0 +1,17 @@
+import { chromium } from 'playwright';
+const B = 'http://127.0.0.1:8787';
+const b = await chromium.launch();
+const p = await b.newPage();
+await p.goto(B, { waitUntil: 'domcontentloaded' });
+await p.waitForSelector('#gate-pass'); await p.fill('#gate-pass','campobh2027');
+await p.click('button[type=submit]');
+await p.waitForSelector('button:has-text("Candace")'); await p.click('button:has-text("Candace")');
+await p.waitForSelector('.nav');
+const a = await p.evaluate(async () => (await (await fetch('/api/activity')).json()));
+console.log('activity rows:', a.activity.length);
+for (const r of a.activity.slice(0, 8)) console.log(` [${r.kind}] ${r.summary}`);
+await p.goto(`${B}/crew`, { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(1200);
+const tabs = await p.locator('.tabs button, [role=tab], .seg button').allInnerTexts().catch(() => []);
+console.log('\ncrew tabs found:', JSON.stringify(tabs));
+await b.close();
